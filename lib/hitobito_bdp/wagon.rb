@@ -36,7 +36,7 @@ module HitobitoBdp
       FilterNavigation::People.prepend Bdp::FilterNavigation::People
       PeopleController.include Bdp::PeopleController
 
-      Group::Gruppen.children Group::StammGruppeGilde
+      Group::Gruppen.children Group::StammGruppeGilde, Group::StammGruppeErwachsenenkreis
 
       {Group::Bundesebene => Group::BundKursteams,
        Group::Landesverband => Group::LandKursteams,

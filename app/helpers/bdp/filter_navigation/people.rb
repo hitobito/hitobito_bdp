@@ -14,7 +14,8 @@ module Bdp::FilterNavigation::People
     Group::StammGruppeRover::Leitung,
     Group::StammGruppeRover::Hilfsleitung,
     Group::StammGruppeGilde::Leitung,
-    Group::StammGruppeGilde::Hilfsleitung
+    Group::StammGruppeGilde::Hilfsleitung,
+    Group::StammGruppeErwachsenenkreis::Sprecher
   ].freeze
 
   STAMMESFUEHRUNG_ROLES = [
