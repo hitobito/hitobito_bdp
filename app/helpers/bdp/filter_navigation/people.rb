@@ -240,12 +240,7 @@ module Bdp::FilterNavigation::People
 
     type_ids = role_types.collect(&:type_id).join(Person::Filter::Base::ID_URL_SEPARATOR)
     historic_name = "#{name} #{translate(:auch_ehemalige)}"
-    dropdown.add_item(historic_name,
-      path(options.merge(name: historic_name,
-        filters: {role: {
-          role_type_ids: type_ids,
-          kind: "active",
-          include_archived: true
-        }})))
+    filters = {role: {role_type_ids: type_ids, kind: "active", include_archived: true}}
+    dropdown.add_item(historic_name, path(options.merge(name: historic_name, filters: filters)))
   end
 end
