@@ -44,6 +44,14 @@ module Bdp::FilterNavigation::People # rubocop:todo Metrics/ModuleLength
     Group::Bundesvorstand::BundesschatzmeisterStv
   ].freeze
 
+  EMPFAENGER_AUFNAHMEANTRAG_ROLES = [
+    Group::Bundesvorstand::EmpfaengerAufnahmeantragUeber18,
+    Group::Landesvorstand::EmpfaengerAufnahmeantragLVUnter18,
+    Group::Landesvorstand::EmpfaengerAufnahmeantragLVUeber18
+  ].freeze
+
+  VORSTAND_TYPES = [Group::Bundesvorstand, Group::Landesvorstand].freeze
+
   PROJEKTE_ROLES = [
     Group::Projekt::Lagerleitung,
     Group::Projekt::LagerleitungStv,
@@ -75,6 +83,8 @@ module Bdp::FilterNavigation::People # rubocop:todo Metrics/ModuleLength
       Group::Stamm => :funktionstraeger_default_filter,
       Group::Bundesebene => :bundesleitung_default_filter,
       Group::Landesverband => :landesleitung_default_filter,
+      Group::Bundesvorstand => :bundesvorstand_default_filter,
+      Group::Landesvorstand => :landesvorstand_default_filter,
       Group::Projekte => :projekte_default_filter,
       Group::Gruppen => :gruppenleitungen_default_filter,
       Group::StammGruppeGilde => :gesamte_gilde_default_filter
@@ -103,6 +113,14 @@ module Bdp::FilterNavigation::People # rubocop:todo Metrics/ModuleLength
 
     def landesleitung_default_filter
       [:landesleitung, landesleitung_roles, "layer"]
+    end
+
+    def bundesvorstand_default_filter
+      [:vorstand, BUNDESVORSTAND_ROLES, nil]
+    end
+
+    def landesvorstand_default_filter
+      [:vorstand, LANDESVORSTAND_ROLES, nil]
     end
 
     def projekte_default_filter
@@ -211,8 +229,11 @@ module Bdp::FilterNavigation::People # rubocop:todo Metrics/ModuleLength
       add_stammesfuehrungen_dropdown_link
     elsif klass == Group::Mitglieder
       add_mitglieder_dropdown_links
+    elsif VORSTAND_TYPES.include?(klass)
+      add_empfaenger_aufnahmeantrag_dropdown_link
     end
-    add_historic_filter_link(member_kind_name, group.role_types.select(&:member?))
+    add_historic_filter_link(translate(:gruppenmitglieder), group.role_types.select(&:member?),
+      range: "deep")
   end
 
   def add_stamm_dropdown_links
@@ -224,6 +245,12 @@ module Bdp::FilterNavigation::People # rubocop:todo Metrics/ModuleLength
   def add_stammesfuehrungen_dropdown_link
     name = translate(:stammesfuehrungen)
     dropdown.add_item(name, fixed_types_path(name, STAMMESFUEHRUNG_ROLES, range: "deep"))
+  end
+
+  def add_empfaenger_aufnahmeantrag_dropdown_link
+    name = translate(:empfaenger_aufnahmeantrag)
+    role_types = group.role_types & EMPFAENGER_AUFNAHMEANTRAG_ROLES
+    dropdown.add_item(name, fixed_types_path(name, role_types))
   end
 
   def add_mitglieder_dropdown_links

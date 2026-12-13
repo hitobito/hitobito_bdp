@@ -105,11 +105,13 @@ describe "Bdp::FilterNavigation::People" do
   context "Group::Mitglieder" do
     let(:group) { groups(:oberbayern_mauersegler_mitglieder) }
 
-    it "offers Mitglieder (auch ehemalige) in the dropdown, for anyone who ever held the role" do
-      item = dropdown_item("Mitglieder (auch ehemalige)")
+    it "offers Gruppenmitglieder (auch ehemalige) in the dropdown, for anyone who ever held " \
+       "the role" do
+      item = dropdown_item("Gruppenmitglieder (auch ehemalige)")
       expect(item).to be_present
 
       params = filter_params(item.url)
+      expect(params["range"]).to eq("deep")
       expect(params.dig("filters", "role", "kind")).to eq("active")
       expect(params.dig("filters", "role", "include_archived")).to eq("true")
       expect(role_type_id_list(params)).to match_array([
@@ -138,6 +140,35 @@ describe "Bdp::FilterNavigation::People" do
       expect(params.dig("filters", "role", "role_type_ids")).to eq(role_type_ids(
         Group::Mitglieder::Foerdermitgliedschaft
       ))
+    end
+  end
+
+  context "following an (auch ehemalige) link" do
+    let(:user) { people(:bund_layer_and_below_full) }
+    let(:former) do
+      Fabricate(:person, birthday: "2000-01-01", gender: "w", street: "Hauptstr.",
+        housenumber: "1", zip_code: "80331", town: "München")
+    end
+
+    def people_listed_by(label)
+      params = filter_params(dropdown_item(label).url).with_indifferent_access
+      Person::Filter::List.new(group, user, params).entries
+    end
+
+    context "in Group::Mitglieder" do
+      let(:group) { groups(:oberbayern_mauersegler_mitglieder) }
+
+      before do
+        Fabricate(Group::Mitglieder::OrdentlicheMitgliedschaft.sti_name, group: group,
+          person: former, start_on: 3.years.ago, end_on: 1.year.ago)
+      end
+
+      it "lists a former member who still has another role in the Stamm" do
+        Fabricate(Group::StammGruppePfadfinder::Mitglied.sti_name, person: former,
+          group: groups(:oberbayern_mauersegler_die_pfadfinder))
+
+        expect(people_listed_by("Gruppenmitglieder (auch ehemalige)")).to include(former)
+      end
     end
   end
 
@@ -202,6 +233,70 @@ describe "Bdp::FilterNavigation::People" do
         Group::BundWoelflingsstufe::Beauftragt
       ].collect(&:type_id))
       expect(ids).not_to include(Group::BundWoelflingsstufe::AKLeitung.type_id)
+    end
+  end
+
+  context "Group::Bundesvorstand" do
+    let(:group) { groups(:root_bundesvorstand) }
+
+    it "shows Vorstand as a main pill, without the Empfänger*innen Aufnahmeantrag" do
+      item = subject.main_items.find { |i| i.include?("Vorstand") }
+      expect(item).to be_present
+
+      params = filter_params(item[/href="([^"]+)"/, 1])
+      expect(params["range"]).to be_nil
+      expect(role_type_id_list(params)).to match_array([
+        Group::Bundesvorstand::Bundesvorsitz,
+        Group::Bundesvorstand::BundesvorsitzStv,
+        Group::Bundesvorstand::Bundesschatzmeister,
+        Group::Bundesvorstand::BundesschatzmeisterStv
+      ].collect(&:type_id))
+    end
+
+    it "preselects Vorstand once chosen, without also activating the dropdown" do
+      selected = select_main_item("Vorstand")
+      expect(selected.active_label).to eq("Vorstand")
+      expect(selected.dropdown.active).to be_falsey
+    end
+
+    it "offers Empfänger*innen Aufnahmeantrag in the dropdown" do
+      item = dropdown_item("Empfänger*innen Aufnahmeantrag")
+      expect(item).to be_present
+
+      params = filter_params(item.url)
+      expect(params["range"]).to be_nil
+      expect(role_type_id_list(params)).to eq([
+        Group::Bundesvorstand::EmpfaengerAufnahmeantragUeber18.type_id
+      ])
+    end
+  end
+
+  context "Group::Landesvorstand" do
+    let(:group) { groups(:bayern_landesvorstand) }
+
+    it "shows Vorstand as a main pill, without the Empfänger*innen Aufnahmeantrag" do
+      item = subject.main_items.find { |i| i.include?("Vorstand") }
+      expect(item).to be_present
+
+      params = filter_params(item[/href="([^"]+)"/, 1])
+      expect(params["range"]).to be_nil
+      expect(role_type_id_list(params)).to match_array([
+        Group::Landesvorstand::Landesvorsitz,
+        Group::Landesvorstand::LandesvorsitzStv,
+        Group::Landesvorstand::Landesschatzmeister,
+        Group::Landesvorstand::LandesschatzmeisterStv
+      ].collect(&:type_id))
+    end
+
+    it "offers Empfänger*innen Aufnahmeantrag in the dropdown" do
+      item = dropdown_item("Empfänger*innen Aufnahmeantrag")
+      expect(item).to be_present
+
+      params = filter_params(item.url)
+      expect(role_type_id_list(params)).to match_array([
+        Group::Landesvorstand::EmpfaengerAufnahmeantragLVUnter18,
+        Group::Landesvorstand::EmpfaengerAufnahmeantragLVUeber18
+      ].collect(&:type_id))
     end
   end
 

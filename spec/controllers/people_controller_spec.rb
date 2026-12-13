@@ -57,6 +57,17 @@ describe PeopleController do
     end
   end
 
+  context "Group::Bundesvorstand" do
+    let(:group) { groups(:root_bundesvorstand) }
+
+    it "redirects to Vorstand when no filter is chosen yet" do
+      get :index, params: {group_id: group.id}
+
+      params = filter_params(:vorstand, Bdp::FilterNavigation::People::BUNDESVORSTAND_ROLES, nil)
+      expect(response).to redirect_to(group_people_path(group, params))
+    end
+  end
+
   context "group without a BdP default filter" do
     let(:group) { groups(:oberbayern_mauersegler_mitglieder) }
 
