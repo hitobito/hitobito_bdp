@@ -277,7 +277,8 @@ describe "Bdp::FilterNavigation::People" do
         Group::StammGruppeRover::Leitung,
         Group::StammGruppeRover::Hilfsleitung,
         Group::StammGruppeGilde::Leitung,
-        Group::StammGruppeGilde::Hilfsleitung
+        Group::StammGruppeGilde::Hilfsleitung,
+        Group::StammGruppeErwachsenenkreis::Sprecher
       ))
     end
   end
