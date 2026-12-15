@@ -710,6 +710,10 @@ de_DE:
         one: Meute
         other: Meuten
 
+      group/stamm_gruppe_erwachsenenkreis:
+        one: Erwachsenenkreis
+        other: Erwachsenenkreise
+
       group/stamm_gruppe_gilde:
         one: Gilde
         other: Gilden
@@ -1051,6 +1055,13 @@ de_DE:
       group/stamm_gruppe_woelflinge/mitglied:
         one: Wölfling
         description: Wölfling
+
+      group/stamm_gruppe_erwachsenenkreis/sprecher:
+        one: Erwachsenenkreis-Sprecher*in
+        description: Erwachsenenkreis-Sprecher*in
+      group/stamm_gruppe_erwachsenenkreis/erwachsener:
+        one: Erwachsene*r
+        description: Erwachsene*r
 
       group/stamm_gruppe_gilde/leitung:
         one: Gildenführer*in
