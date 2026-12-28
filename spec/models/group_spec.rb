@@ -20,6 +20,18 @@ describe Group do
     end
   end
 
+  describe "used_attributes" do
+    [Group::Bundesebene, Group::Landesverband, Group::Bezirk, Group::Stamm].each do |type|
+      it "includes efz_in_aufnahmeantrag on #{type}" do
+        expect(type.used_attributes).to include(:efz_in_aufnahmeantrag)
+      end
+    end
+
+    it "does not include efz_in_aufnahmeantrag on groups which are not a layer" do
+      expect(Group::Mitglieder.used_attributes).not_to include(:efz_in_aufnahmeantrag)
+    end
+  end
+
   describe "fee_kind_restrictable" do
     it "is enabled for Bundesebene and Landesverband" do
       [Group::Bundesebene, Group::Landesverband].each do |type|

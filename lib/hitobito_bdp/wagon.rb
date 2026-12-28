@@ -45,10 +45,8 @@ module HitobitoBdp
         layer_group.default_children += [kursteams_type]
       end
 
-      Group::Stamm.used_attributes += [:efz_in_aufnahmeantrag]
-
       [Group::Bundesebene, Group::Landesverband, Group::Bezirk, Group::Stamm].each do |layer_group|
-        layer_group.used_attributes += [:rechtsform]
+        layer_group.used_attributes += [:rechtsform, :efz_in_aufnahmeantrag]
       end
 
       Group::Landesverband.fee_kind_restrictable = true
