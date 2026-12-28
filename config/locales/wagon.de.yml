@@ -772,6 +772,9 @@ de:
       group/bundesgeschaeftsstelle/hauptamtlich:
         one: Hauptamtliche*r
         description: Hauptamtliche*r
+      group/bundesgeschaeftsstelle/abteilungsleitung:
+        one: Abteilungsleiter*in
+        description: Abteilungsleiter*in
 
       group/ombudsrat/mitglied:
         one: Mitglied
